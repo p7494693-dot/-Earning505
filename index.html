@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Watch & Earn Pro - Refer Link System</title>
+    
+    <!-- External Scripts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- আপনার অনুরোধ করা নতুন স্ক্রিপ্ট এখানে যুক্ত করা হয়েছে -->
+    <script src='//libtl.com/sdk.js' data-zone='10300612' data-sdk='show_10300612'></script>
+    
+    <style>
+        /* CSS Same as before */
+        :root { --primary: #00d2ff; --secondary: #00e676; --bg: #0f172a; --card-bg: rgba(30, 41, 59, 0.8); --text: #f1f5f9; --danger: #ef4444; --border: rgba(255, 255, 255, 0.1); }
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Hind Siliguri', sans-serif; background: var(--bg); color: var(--text); margin: 0; min-height: 100vh; display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 480px; padding-bottom: 80px; position: relative; background: #0f172a; }
+        
+        /* Utility */
+        .header { padding: 15px 20px; background: rgba(15, 23, 42, 0.95); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .app-name { font-size: 20px; font-weight: 700; color: var(--primary); }
+        .section { display: none; padding: 15px; animation: fadeIn 0.3s ease; }
+        .section.active { display: block; }
+        .card { background: var(--card-bg); border: 1px solid var(--border); padding: 15px; border-radius: 15px; margin-bottom: 15px; }
+        .btn { background: var(--secondary); color: #000; border: none; width: 100%; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        .btn-sm { width: auto; padding: 5px 10px; font-size: 12px; margin: 0 2px; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-info { background: var(--primary); color: white; }
+        input, select { width: 100%; padding: 12px; margin: 8px 0; background: #1e293b; border: 1px solid var(--border); color: white; border-radius: 8px; }
+
+        /* Admin Specific */
+        .admin-tabs { display: flex; gap: 10px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 5px; }
+        .admin-tab { background: #334155; padding: 8px 15px; border-radius: 20px; font-size: 12px; white-space: nowrap; cursor: pointer; }
+        .admin-tab.active { background: var(--primary); color: #fff; }
+        
+        .user-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+        .blocked { opacity: 0.5; background: rgba(239, 68, 68, 0.1); }
+        .badge { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+
+        /* Refer Section Style */
+        .refer-card { background: linear-gradient(135deg, #11998e, #38ef7d); color: #fff; text-align: center; }
+        .refer-link-box { 
+            background: rgba(255,255,255,0.9); 
+            color: #333;
+            padding: 10px; 
+            border-radius: 8px; 
+            margin: 10px 0; 
+            font-family: monospace; 
+            font-size: 12px; 
+            word-break: break-all;
+            border: 1px solid #ccc;
+            user-select: all; /* Click to select all */
+        }
+
+        /* Bottom Nav */
+        .nav-bar { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: #1e293b; display: flex; justify-content: space-around; padding: 15px; border-top: 1px solid var(--border); }
+        .nav-item { text-align: center; color: #64748b; font-size: 10px; }
+        .nav-item.active { color: var(--primary); }
+        .nav-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+        /* Toast */
+        .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: var(--secondary); color: #000; padding: 10px 20px; border-radius: 20px; display: none; z-index: 200; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="toast" id="toast">Action Successful</div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="app-name"><i class="fas fa-play-circle"></i> WatchPro</div>
+        <div style="font-size:12px; background:#333; padding:5px 10px; border-radius:15px;">
+            UID: <span id="header-uid">...</span>
+        </div>
+    </div>
+
+    <!-- 1. Profile Section -->
+    <div id="section-profile" class="section active">
+        <div class="card" style="text-align:center; background: linear-gradient(135deg, #3a7bd5, #00d2ff);">
+            <div style="font-size:13px; color:rgba(255,255,255,0.8)">আপনার ব্যালেন্স</div>
+            <div style="font-size:36px; font-weight:bold;">৳ <span id="user-balance">0.00</span></div>
+        </div>
+
+        <!-- Refer Link Card -->
+        <div class="card refer-card">
+            <h3><i class="fas fa-share-alt"></i> রেফার লিংক</h3>
+            <p style="font-size:13px; margin:5px 0;">এই লিংক শেয়ার করুন। কেউ এই লিংক থেকে জয়েন করলে আপনি পাবেন <strong>৫ টাকা!</strong></p>
+            
+            <input type="text" class="refer-link-box" id="my-refer-link" readonly value="Loading...">
+            
+            <button class="btn btn-sm" style="background:#fff; color:#000;" onclick="app.copyReferLink()">
+                <i class="fas fa-copy"></i> লিংক কপি করুন
+            </button>
+        </div>
+
+        <div class="card">
+            <h3 onclick="admin.checkAccess()" style="display:flex; justify-content:space-between;">
+                <span>পরিসংখ্যান</span> <i class="fas fa-chevron-right" style="font-size:12px; color:#666"></i>
+            </h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center;">
+                <div style="background:#0f172a; padding:10px; border-radius:10px;">
+                    <div style="color:var(--secondary); font-weight:bold;" id="ads-viewed">0</div>
+                    <div style="font-size:11px; color:#999;">অ্যাড দেখা</div>
+                </div>
+                <div style="background:#0f172a; padding:10px; border-radius:10px;">
+                    <div style="color:var(--danger); font-weight:bold;">500</div>
+                    <div style="font-size:11px; color:#999;">বাকি আছে</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+             <button class="btn" onclick="app.watchAd()"><i class="fas fa-play"></i> অ্যাড দেখুন (৳ ০.৪০)</button>
+        </div>
+    </div>
+
+    <!-- 2. Withdraw Section -->
+    <div id="section-withdraw" class="section">
+        <div class="card">
+            <h3>টাকা উত্তোলন</h3>
+            <select id="wd-method"><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option></select>
+            <input type="number" id="wd-number" placeholder="নাম্বার দিন (১১ ডিজিট)">
+            <input type="number" id="wd-amount" placeholder="পরিমাণ (মিন: ৫০)">
+            <button class="btn" onclick="app.requestWithdraw()">সাবমিট</button>
+        </div>
+        <div class="card">
+            <h4>পেমেন্ট হিস্টোরি</h4>
+            <div id="user-history"></div>
+        </div>
+    </div>
+
+    <!-- 3. SUPER ADMIN PANEL -->
+    <div id="section-admin" class="section">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h2 style="margin:0; color:var(--secondary);">Admin Control</h2>
+            <button class="btn btn-danger btn-sm" onclick="app.switchTab('profile')">Exit</button>
+        </div>
+        <!-- Admin Navigation -->
+        <div class="admin-tabs">
+            <div class="admin-tab active" onclick="admin.switchSubTab('withdrawals', this)">পেমেন্ট রিকোয়েস্ট</div>
+            <div class="admin-tab" onclick="admin.switchSubTab('users', this)">সকল ইউজার</div>
+            <div class="admin-tab" onclick="admin.switchSubTab('leaderboard', this)">লিডারবোর্ড</div>
+        </div>
+
+        <!-- Tab 1: Withdrawals -->
+        <div id="admin-withdrawals" class="admin-sub-section">
+            <div class="card">
+                <h4 style="margin-top:0">পেন্ডিং রিকোয়েস্ট</h4>
+                <div id="admin-pending-list"></div>
+            </div>
+        </div>
+
+        <!-- Tab 2: All Users (Block, Balance Edit) -->
+        <div id="admin-users" class="admin-sub-section" style="display:none;">
+            <div class="card">
+                <input type="text" placeholder="UID দিয়ে খুঁজুন..." onkeyup="admin.filterUsers(this.value)">
+                <div id="admin-user-list"></div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Leaderboard -->
+        <div id="admin-leaderboard" class="admin-sub-section" style="display:none;">
+            <div class="card">
+                <h4 style="margin-top:0">টপ আর্নার (Top 10)</h4>
+                <table style="width:100%; font-size:13px; text-align:left;">
+                    <thead><tr style="color:var(--text-muted)"><th>Rank</th><th>UID</th><th>Total</th></tr></thead>
+                    <tbody id="leaderboard-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-bar">
+        <div class="nav-item active" onclick="app.switchTab('profile')"><i class="nav-icon fas fa-user"></i>প্রোফাইল</div>
+        <div class="nav-item" onclick="app.switchTab('withdraw')"><i class="nav-icon fas fa-wallet"></i>উত্তোলন</div>
+    </div>
+</div>
+
+<script>
+// --- DATABASE ---
+const db = {
+    get: () => JSON.parse(localStorage.getItem('wepro_db')) || { users: [], withdrawals: [] },
+    save: (data) => localStorage.setItem('wepro_db', JSON.stringify(data)),
+    
+    // নতুন ইউজার ও রেফার লজিক
+    initUser: () => {
+        let data = db.get();
+        let uid = localStorage.getItem('wepro_uid');
+        
+        // যদি নতুন ইউজার হয়
+        if (!uid) {
+            uid = 'U-' + Math.floor(100000 + Math.random() * 900000);
+            localStorage.setItem('wepro_uid', uid);
+            
+            // ১. URL থেকে রেফার কোড খোঁজা
+            const urlParams = new URLSearchParams(window.location.search);
+            let referCode = urlParams.get('ref');
+
+            // ২. যদি URL এ না থাকে, তবে ম্যানুয়ালি আস্ক করবে
+            if (!referCode) {
+                referCode = prompt("রেফার কোড থাকলে দিন (৫ টাকা বোনাস পাবেন)। না থাকলে Cancel চাপুন।");
+            }
+            
+            // ৩. রেফার প্রসেসিং
+            if(referCode && referCode.trim() !== "") {
+                let referrerIndex = data.users.findIndex(u => u.uid === referCode.trim());
+                if(referrerIndex > -1) {
+                    // রেফারকারীকে টাকা দেওয়া
+                    data.users[referrerIndex].balance += 5.00;
+                    data.users[referrerIndex].totalEarned += 5.00;
+                    alert("স্বাগতম! রেফার বোনাস সফলভাবে রেফারকারীর একাউন্টে যোগ হয়েছে।");
+                }
+            }
+
+            // নতুন ইউজার ডাটাবেসে এড
+            data.users.push({
+                uid: uid,
+                balance: 0,
+                totalEarned: 0,
+                adsViewed: 0,
+                isBlocked: false,
+                joinDate: new Date().toLocaleDateString()
+            });
+            db.save(data);
+        }
+        return uid;
+    }
+};
+
+const app = {
+    uid: db.initUser(), // শুরুতেই রান হবে
+    
+    init: function() {
+        this.checkBlockStatus();
+        this.updateUI();
+    },
+
+    checkBlockStatus: function() {
+        const data = db.get();
+        const user = data.users.find(u => u.uid === this.uid);
+        if (user && user.isBlocked) {
+            document.body.innerHTML = `
+            <div style="color:white; text-align:center; padding:50px;">
+                <i class="fas fa-ban" style="font-size:50px; color:red;"></i>
+                <h2>আপনার অ্যাকাউন্ট ব্লক করা হয়েছে</h2>
+                <p>অ্যাডমিনের সাথে যোগাযোগ করুন।</p>
+            </div>`;
+            throw new Error("User Blocked");
+        }
+    },
+
+    getUser: function() {
+        const data = db.get();
+        return data.users.find(u => u.uid === this.uid);
+    },
+
+    updateUI: function() {
+        const user = this.getUser();
+        document.getElementById('header-uid').innerText = this.uid;
+        document.getElementById('user-balance').innerText = user.balance.toFixed(2);
+        document.getElementById('ads-viewed').innerText = user.adsViewed;
+        
+        // রেফার লিংক তৈরি করা
+        const baseUrl = window.location.href.split('?')[0]; // বর্তমান ইউআরএল
+        const myLink = `${baseUrl}?ref=${this.uid}`;
+        document.getElementById('my-refer-link').value = myLink;
+
+        this.renderHistory();
+    },
+
+    switchTab: function(tab) {
+        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+        document.getElementById('section-' + tab).classList.add('active');
+        
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        if(tab === 'profile') document.querySelectorAll('.nav-item')[0].classList.add('active');
+        if(tab === 'withdraw') document.querySelectorAll('.nav-item')[1].classList.add('active');
+    },
+
+    // লিংক কপি করার ফাংশন
+    copyReferLink: function() {
+        const linkBox = document.getElementById('my-refer-link');
+        linkBox.select();
+        linkBox.setSelectionRange(0, 99999); // মোবাইলের জন্য
+
+        navigator.clipboard.writeText(linkBox.value).then(() => {
+            this.showToast("লিংক কপি হয়েছে!");
+        });
+    },
+
+    // অ্যাড দেখা
+    watchAd: function() {
+        const data = db.get();
+        const userIndex = data.users.findIndex(u => u.uid === this.uid);
+        
+        window.open('https://otieu.com/4/10274944', '_blank');
+
+        alert("অ্যাড নতুন ট্যাবে ওপেন হয়েছে। ৫ সেকেন্ড পর ব্যালেন্স যোগ হবে। দয়া করে পেজ কাটবেন না।");
+
+        setTimeout(() => {
+            data.users[userIndex].balance += 0.40;
+            data.users[userIndex].totalEarned += 0.40;
+            data.users[userIndex].adsViewed += 1;
+            db.save(data);
+            this.updateUI();
+            this.showToast("৳ ০.৪০ যোগ হয়েছে!");
+        }, 5000); 
+    },
+
+    requestWithdraw: function() {
+        const method = document.getElementById('wd-method').value;
+        const number = document.getElementById('wd-number').value;
+        const amount = parseFloat(document.getElementById('wd-amount').value);
+        
+        const data = db.get();
+        const userIndex = data.users.findIndex(u => u.uid === this.uid);
+        const user = data.users[userIndex];
+
+        // ফিক্স: লজিক্যাল অপারেটর || যুক্ত করা হয়েছে
+        if(amount < 50 || user.balance < amount || number.length < 11) {
+            alert("পর্যাপ্ত ব্যালেন্স নেই অথবা তথ্য ভুল! (মিনিমাম ৫০ টাকা)");
+            return;
+        }
+
+        user.balance -= amount;
+        
+        data.withdrawals.unshift({
+            id: Date.now(),
+            uid: this.uid,
+            method: method,
+            number: number,
+            amount: amount,
+            status: 'Pending',
+            date: new Date().toLocaleDateString()
+        });
+
+        db.save(data);
+        this.updateUI();
+        this.showToast("উত্তোলন রিকোয়েস্ট সফল!");
+    },
+
+    renderHistory: function() {
+        const data = db.get();
+        const myHistory = data.withdrawals.filter(w => w.uid === this.uid);
+        const list = document.getElementById('user-history');
+        list.innerHTML = "";
+        
+        myHistory.forEach(h => {
+            // ফিক্স: ব্যাকটিক (`) ব্যবহার করা হয়েছে
+            list.innerHTML += `
+                <div class="user-row">
+                    <div>
+                        <div style="font-weight:bold">${h.method.toUpperCase()}</div>
+                        <div style="font-size:11px; color:#888">${h.date}</div>
+                    </div>
+                    <div style="text-align:right">
+                        <div style="font-weight:bold">৳${h.amount}</div>
+                        <span class="badge" style="background:${h.status==='Pending'?'orange':'green'}; color:black">${h.status}</span>
+                    </div>
+                </div>`;
+        });
+    },
+
+    showToast: function(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.style.display = 'block';
+        setTimeout(() => t.style.display = 'none', 3000);
+    }
+};
+
+// --- SUPER ADMIN LOGIC ---
+const admin = {
+    tapCount: 0,
+    
+    checkAccess: function() {
+        this.tapCount++;
+        if(this.tapCount === 5) {
+            const pass = prompt("Admin Password:");
+            
+            // Password Changed Here
+            if(pass === "dsDipu1234@@##") {
+                this.renderAll();
+                app.switchTab('admin');
+            } else {
+                alert("Wrong Password");
+            }
+            this.tapCount = 0;
+        }
+    },
+
+    switchSubTab: function(subTab, el) {
+        document.querySelectorAll('.admin-sub-section').forEach(d => d.style.display = 'none');
+        document.getElementById('admin-' + subTab).style.display = 'block';
+        
+        document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        
+        this.renderAll();
+    },
+
+    renderAll: function() {
+        const data = db.get();
+        
+        // 1. Pending Withdrawals
+        const pendingList = document.getElementById('admin-pending-list');
+        pendingList.innerHTML = "";
+        const pendings = data.withdrawals.filter(w => w.status === 'Pending');
+        
+        if(pendings.length === 0) pendingList.innerHTML = "<p style='text-align:center; font-size:12px'>কোনো পেন্ডিং রিকোয়েস্ট নেই</p>";
+        
+        pendings.forEach(w => {
+            const methodIcon = w.method === 'bkash' ? '<i style="color:#e2136e" class="fas fa-money-bill-wave"></i>' : '<i style="color:#f7931e" class="fas fa-wallet"></i>';
+            // ফিক্স: ব্যাকটিক (`) ব্যবহার করা হয়েছে
+            pendingList.innerHTML += `
+            <div class="card" style="border-left:4px solid var(--secondary); padding:10px;">
+                <div style="display:flex; justify-content:space-between;">
+                    <div>
+                        <div style="font-size:14px; font-weight:bold;">${methodIcon} ${w.method.toUpperCase()}</div>
+                        <div style="font-size:16px; color:var(--text); letter-spacing:1px; margin:5px 0;">${w.number}</div>
+                        <div style="font-size:10px; color:#aaa;">UID: ${w.uid}</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:18px; font-weight:bold; color:var(--secondary)">৳${w.amount}</div>
+                        <div style="margin-top:5px;">
+                            <button class="btn btn-sm btn-info" onclick="admin.pay(${w.id})"><i class="fas fa-check"></i> Pay</button>
+                            <button class="btn btn-sm btn-danger" onclick="admin.reject(${w.id})"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        });
+
+        // 2. User List
+        const userList = document.getElementById('admin-user-list');
+        userList.innerHTML = "";
+        data.users.forEach(u => {
+            const statusColor = u.isBlocked ? 'red' : 'green';
+            // ফিক্স: ব্যাকটিক (`) ব্যবহার করা হয়েছে
+            userList.innerHTML += `
+            <div class="user-row ${u.isBlocked ? 'blocked' : ''}" style="background:rgba(0,0,0,0.2); padding:10px; border-radius:8px; margin-bottom:5px;">
+                <div>
+                    <div style="font-weight:bold; font-size:13px;">UID: ${u.uid}</div>
+                    <div style="font-size:11px; color:#aaa;">আয়: ৳${u.totalEarned.toFixed(1)}</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-weight:bold; color:var(--primary)">Bal: ৳${u.balance.toFixed(2)}</div>
+                    <div style="margin-top:5px;">
+                        <button class="btn-sm" style="background:#444; color:#fff;" onclick="admin.editBalance('${u.uid}')"><i class="fas fa-edit"></i> Edit</button>
+                        <button class="btn-sm" style="background:${statusColor}; color:white;" onclick="admin.toggleBlock('${u.uid}')">
+                            ${u.isBlocked ? 'Unblock' : 'Block'}
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+        });
+
+        // 3. Leaderboard
+        const lbBody = document.getElementById('leaderboard-body');
+        lbBody.innerHTML = "";
+        const topUsers = [...data.users].sort((a,b) => b.totalEarned - a.totalEarned).slice(0, 10);
+        
+        topUsers.forEach((u, idx) => {
+            let rankColor = idx === 0 ? 'gold' : (idx === 1 ? 'silver' : '#cd7f32');
+            if(idx > 2) rankColor = '#666';
+            
+            // ফিক্স: ব্যাকটিক (`) ব্যবহার করা হয়েছে
+            lbBody.innerHTML += `
+            <tr style="border-bottom:1px solid #333;">
+                <td style="padding:10px; color:${rankColor}; font-weight:bold;">#${idx+1}</td>
+                <td>${u.uid}</td>
+                <td style="font-weight:bold; color:var(--secondary)">৳${u.totalEarned.toFixed(2)}</td>
+            </tr>`;
+        });
+    },
+
+    pay: function(id) {
+        if(!confirm("পেমেন্ট কনফার্ম করবেন?")) return;
+        let data = db.get();
+        let w = data.withdrawals.find(x => x.id === id);
+        if(w) { 
+            w.status = "Paid"; 
+            db.save(data); 
+            this.renderAll(); 
+            app.showToast("পেমেন্ট পেইড মার্ক করা হয়েছে");
+        }
+    },
+
+    reject: function(id) {
+        if(!confirm("রিকোয়েস্ট বাতিল করে টাকা ফেরত দেবেন?")) return;
+        let data = db.get();
+        let wIndex = data.withdrawals.findIndex(x => x.id === id);
+        if(wIndex > -1) {
+            const w = data.withdrawals[wIndex];
+            const u = data.users.find(u => u.uid === w.uid);
+            if(u) u.balance += w.amount;
+            
+            w.status = "Rejected";
+            db.save(data);
+            this.renderAll();
+            app.showToast("বাতিল এবং রিফান্ড করা হয়েছে");
+        }
+    },
+
+    toggleBlock: function(uid) {
+        let data = db.get();
+        let u = data.users.find(x => x.uid === uid);
+        if(u) {
+            u.isBlocked = !u.isBlocked;
+            db.save(data);
+            this.renderAll();
+            alert(u.isBlocked ? "ইউজার ব্লকড!" : "ইউজার আনব্লকড!");
+        }
+    },
+
+    editBalance: function(uid) {
+        let data = db.get();
+        let u = data.users.find(x => x.uid === uid);
+        if(!u) return;
+
+        // ফিক্স: ব্যাকটিক (`) ব্যবহার করা হয়েছে
+        const amount = prompt(`বর্তমান ব্যালেন্স: ৳${u.balance}\n\nটাকা যোগ করতে সংখ্যা লিখুন (যেমন: 50)\nটাকা কাটতে মাইনাস দিন (যেমন: -50)`);
+        
+        if(amount) {
+            const val = parseFloat(amount);
+            if(!isNaN(val)) {
+                u.balance += val;
+                db.save(data);
+                this.renderAll();
+                app.showToast("ব্যালেন্স আপডেট হয়েছে!");
+            }
+        }
+    },
+    
+    filterUsers: function(query) {
+        const list = document.getElementById('admin-user-list');
+        const rows = list.getElementsByClassName('user-row');
+        for(let row of rows) {
+            row.style.display = row.innerText.toLowerCase().includes(query.toLowerCase()) ? '' : 'none';
+        }
+    }
+};
+
+app.init();
+</script>
+</body>
+</html>
